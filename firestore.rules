@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId
+    // Fields:
+    //   - uid: string (required)
+    //   - nameBn: string (required)
+    //   - nameEn: string
+    //   - batchRoll: string (required)
+    //   - section: string (required)
+    //   - currentCity: string
+    //   - currentCountry: string
+    //   - profession: string
+    //   - phoneNumber: string
+    //   - photoURL: string
+    //   - favoriteMemory: string
+    //   - role: string (enum: ['admin', 'member'])
+    //   - isApproved: boolean
+    //   - createdAt: timestamp
+    //
+    // Collection: posts
+    // Document ID: postId
+    // Fields:
+    //   - authorUid: string (required)
+    //   - authorName: string
+    //   - authorPhoto: string
+    //   - content: string (required)
+    //   - imageUrl: string
+    //   - likesCount: number
+    //   - commentsCount: number
+    //   - createdAt: timestamp
+    //
+    // [Other collections follow similar patterns]
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "raaj33b@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isApproved() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isApproved == true || isAdmin());
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidUser(data) {
+      return data.nameBn is string && data.nameBn.size() > 0 && data.nameBn.size() < 100 &&
+             data.batchRoll is string && data.batchRoll.size() > 0 &&
+             data.section in ['ক', 'খ', 'গ', 'ঘ'];
+    }
+
+    function isValidPost(data) {
+      return data.content is string && data.content.size() > 0 && data.content.size() < 5000 &&
+             data.authorUid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'member' && request.resource.data.isApproved == false;
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data) && (isAdmin() || request.resource.data.role == resource.data.role);
+    }
+
+    match /posts/{postId} {
+      allow read: if isApproved();
+      allow create: if isApproved() && isValidPost(request.resource.data);
+      allow update: if isApproved() && (request.auth.uid == resource.data.authorUid || isAdmin()) && isValidPost(request.resource.data);
+      allow delete: if isApproved() && (request.auth.uid == resource.data.authorUid || isAdmin());
+    }
+
+    match /memories/{memoryId} {
+      allow read: if isApproved();
+      allow create: if isApproved() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isApproved() && (request.auth.uid == resource.data.authorUid || isAdmin());
+      allow delete: if isApproved() && (request.auth.uid == resource.data.authorUid || isAdmin());
+    }
+
+    match /messages/{messageId} {
+      allow read: if isApproved();
+      allow create: if isApproved() && request.resource.data.senderUid == request.auth.uid;
+    }
+
+    match /events/{eventId} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
+    }
+
+    match /polls/{pollId} {
+      allow read: if isApproved();
+      allow create: if isApproved();
+      allow update: if isApproved();
+    }
+
+    match /notices/{noticeId} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
+    }
+
+    match /fund_transactions/{transactionId} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
+    }
+  }
+}

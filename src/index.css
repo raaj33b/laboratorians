@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #D4A574;
+  --color-brand-accent: #E8B86D;
+  --color-app-bg: #0F0F1B;
+  --color-app-surface: #1A1A2E;
+  --color-app-text: #FFFFFF;
+}
+
+:root {
+  --color-app-bg: #0F0F1B;
+  --color-app-surface: #1A1A2E;
+  --color-app-text: #FFFFFF;
+}
+
+:root.light {
+  --color-app-bg: #FFF8F0;
+  --color-app-surface: #FFFFFF;
+  --color-app-text: #1A1A2E;
+}
+
+body {
+  background-color: var(--color-app-bg);
+  color: var(--color-app-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}

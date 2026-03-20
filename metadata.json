@@ -1,0 +1,5 @@
+{
+  "name": "Laboratorians — বন্ধুরা আবার একসাথে",
+  "description": "SSC-2000 ব্যাচের নিজেদের ঘর — গভর্নমেন্ট ল্যাবরেটরি হাই স্কুল, ঢাকা",
+  "requestFramePermissions": ["camera", "microphone"]
+}

@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Profile information for a batch member",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "batchRoll": { "type": "string" },
+        "section": { "type": "string", "enum": ["ক", "খ", "গ", "ঘ"] },
+        "currentCity": { "type": "string" },
+        "currentCountry": { "type": "string" },
+        "profession": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "favoriteMemory": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "isApproved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nameBn", "batchRoll", "section"]
+    },
+    "Post": {
+      "title": "Feed Post",
+      "description": "A post shared on the home feed",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorPhoto": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "content", "createdAt"]
+    },
+    "Memory": {
+      "title": "School Memory",
+      "description": "A nostalgic memory shared by a member",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "story": { "type": "string" },
+        "year": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "voiceUrl": { "type": "string" },
+        "reactions": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "title", "story", "createdAt"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "A message in group or private chat",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "voiceUrl": { "type": "string" },
+        "chatId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "text", "createdAt"]
+    },
+    "Event": {
+      "title": "Batch Event",
+      "description": "A reunion or get-together event",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "mapUrl": { "type": "string" },
+        "attendeesCount": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "location"]
+    },
+    "Poll": {
+      "title": "Batch Poll",
+      "description": "A poll for members to vote on",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "votes": { "type": "object" },
+        "totalVotes": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "options", "createdAt"]
+    },
+    "Notice": {
+      "title": "Admin Notice",
+      "description": "An announcement from admins",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "isUrgent": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "createdAt"]
+    },
+    "FundTransaction": {
+      "title": "Fund Transaction",
+      "description": "A contribution or expense in the batch fund",
+      "type": "object",
+      "properties": {
+        "memberUid": { "type": "string" },
+        "memberName": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "purpose": { "type": "string" },
+        "receiptUrl": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["amount", "type", "purpose", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Home feed posts"
+    },
+    "/memories/{memoryId}": {
+      "schema": "Memory",
+      "description": "Memory lane entries"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages"
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Batch events"
+    },
+    "/polls/{pollId}": {
+      "schema": "Poll",
+      "description": "Batch polls"
+    },
+    "/notices/{noticeId}": {
+      "schema": "Notice",
+      "description": "Admin announcements"
+    },
+    "/fund_transactions/{transactionId}": {
+      "schema": "FundTransaction",
+      "description": "Fund tracking transactions"
+    }
+  }
+}

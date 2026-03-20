@@ -1,0 +1,10 @@
+{
+  "projectId": "powershell-gemini-api",
+  "appId": "1:613139967849:web:a2d5d8426cac6c5b4797f8",
+  "apiKey": "AIzaSyDiPH3TlKxqVslOZJOrYZdjKke-TgHhw6c",
+  "authDomain": "powershell-gemini-api.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-72d6f7ec-2245-465a-8641-5b43394bdd88",
+  "storageBucket": "powershell-gemini-api.firebasestorage.app",
+  "messagingSenderId": "613139967849",
+  "measurementId": ""
+}
